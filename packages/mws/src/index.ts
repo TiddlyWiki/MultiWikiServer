@@ -28,7 +28,7 @@ import runCLI from "@tiddlywiki/commander";
 import { runBuildOnce } from "./services/setupDevServer";
 import { clientBuildDef } from "./startup";
 import { existsSync } from "fs";
-import { readFile } from "fs/promises";
+import { readdir, readFile, writeFile } from "fs/promises";
 
 export * from "@tiddlywiki/server";
 export * from "@tiddlywiki/events";
@@ -59,6 +59,10 @@ export default async function runMWS() {
   }
   const wikiPath = path.resolve(process.cwd());
   await (async () => {
+    // if (process.env.MWS_INIT_DOCKER && !(await readdir(".")).length) {
+    //   await writeFile("./package.json", '{"name":"@tiddlywiki/mws-instance","private":true,"version":"0.2.0"}');
+    // }
+
     if (!existsSync(path.join(wikiPath, "package.json")))
       throw "The wiki path does not have a package.json file"
 
@@ -136,6 +140,7 @@ declare global {
   namespace NodeJS {
     interface ProcessEnv {
       DEVSERVER?: "watch" | "build";
+      MWS_INIT_DOCKER: string;
     }
   }
 }

@@ -159,8 +159,6 @@ export const textLoaderPlugin = {
 
 
 
-// ...existing code...
-
 import { isAbsolute, relative, sep } from 'node:path';
 
 /**
