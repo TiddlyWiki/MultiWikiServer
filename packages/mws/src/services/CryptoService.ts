@@ -14,7 +14,13 @@ class Base64Encoder {
   }
   decode(str: string) {
     if (typeof Uint8Array.fromBase64 === 'function') {
-      return Uint8Array.fromBase64(str, { alphabet: 'base64url', lastChunkHandling: 'strict' })
+      // Our encoder omits padding, but strict decoding requires complete chunks.
+      const input = str.replace(/[\t\n\f\r ]/g, '')
+      const remainder = input.length % 4
+      const padded = remainder >= 2 && !input.includes('=')
+        ? input + '='.repeat(4 - remainder)
+        : input
+      return Uint8Array.fromBase64(padded, { alphabet: 'base64url', lastChunkHandling: 'strict' })
     }
     const b64 = str.replace(/-/g, '+').replace(/_/g, '/')
     const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4)
